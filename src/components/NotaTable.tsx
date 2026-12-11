@@ -41,7 +41,6 @@ export const NotaTable: React.FC<NotaTableProps> = ({
   onSubmitNota,
 }) => {
   const checkedItems = order.items.filter((i) => i.checkedByAdmin);
-  // In Admin Nota: show checked items if any are checked, otherwise show all ordered items directly so calculation works right away
   const adminItems = checkedItems.length > 0 ? checkedItems : order.items;
   const displayItems = mode === 'admin' ? adminItems : order.items;
 
@@ -52,7 +51,8 @@ export const NotaTable: React.FC<NotaTableProps> = ({
     order.items.length > 0 && order.items.every((i) => i.checkedByAdmin && i.checkedByMuat);
   const isReady = order.notaSubmitted && isAllLoaded;
 
-  const calcItems = mode === 'admin' ? adminItems : checkedItems.length > 0 ? checkedItems : order.items;
+  const calcItems =
+    mode === 'admin' ? adminItems : checkedItems.length > 0 ? checkedItems : order.items;
   const totalBeratBarang = calcItems.reduce((sum, i) => sum + (i.notaBeratKg || 0), 0);
   const komisiBerat = order.komisiBeratKg ?? totalBeratBarang;
   const komisiRate = order.komisiRate || 300;
@@ -67,27 +67,26 @@ export const NotaTable: React.FC<NotaTableProps> = ({
   const totalPlusSebelum = jumlahKeseluruhan + (order.belumTf || 0);
   const totalSeluruhnya = totalPlusSebelum - (order.transfer || 0);
 
-  // Pad with blank ruled lines so the nota feels like a natural paper receipt (min 8 item rows)
   const usedItemRows = mainItems.length + additionalItems.length;
   const blankRowCount = Math.max(0, 7 - usedItemRows);
 
   const renderStatusPill = (item: OrderItem) => {
     if (item.checkedByMuat) {
       return (
-        <span className="ml-2 inline-block rounded border border-emerald-400 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
+        <span className="inline-block rounded border border-emerald-400 bg-emerald-50 px-1 py-0.5 text-[9px] font-bold text-emerald-800 sm:text-[10px]">
           *selesai
         </span>
       );
     }
     if (item.checkedByAdmin) {
       return (
-        <span className="ml-2 inline-block rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+        <span className="inline-block rounded border border-amber-400 bg-amber-50 px-1 py-0.5 text-[9px] font-bold text-amber-800 sm:text-[10px]">
           *ada
         </span>
       );
     }
     return (
-      <span className="ml-2 inline-block rounded border border-slate-300 bg-slate-50 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+      <span className="inline-block rounded border border-slate-300 bg-slate-50 px-1 py-0.5 text-[9px] font-medium text-slate-500 sm:text-[10px]">
         menunggu
       </span>
     );
@@ -107,11 +106,11 @@ export const NotaTable: React.FC<NotaTableProps> = ({
           isAdditionalRow ? 'bg-amber-50/40' : 'hover:bg-emerald-50/30'
         }`}
       >
-        {/* BANYAKNYA (Jumlah + Berat Kg) */}
-        <td className="border-r border-emerald-700/70 px-3 py-2 align-middle">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
+        {/* BANYAKNYA */}
+        <td className="border-r border-emerald-700/70 px-1.5 py-2 align-middle sm:px-3">
+          <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <span
-              className={`text-xs font-extrabold ${
+              className={`break-words text-[10px] font-extrabold leading-tight sm:text-xs ${
                 showRedAmount ? 'text-rose-600' : 'text-slate-400'
               }`}
             >
@@ -119,7 +118,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
             </span>
 
             {mode === 'admin' ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-0.5 sm:gap-1">
                 <input
                   type="number"
                   min={0}
@@ -129,15 +128,17 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                   onChange={(e) =>
                     onUpdateItem?.(item.id, { notaBeratKg: parseFloat(e.target.value) || 0 })
                   }
-                  className="w-16 rounded border border-emerald-400 bg-white px-1.5 py-0.5 text-right text-xs font-bold text-slate-900 focus:border-emerald-700 focus:outline-none"
+                  className="w-full max-w-[54px] rounded border border-emerald-400 bg-white px-1 py-0.5 text-right text-[11px] font-bold text-slate-900 focus:border-emerald-700 focus:outline-none sm:max-w-[68px] sm:px-1.5 sm:text-xs"
                 />
-                <span className="text-[11px] font-semibold text-emerald-800">kg</span>
+                <span className="shrink-0 text-[10px] font-semibold text-emerald-800 sm:text-[11px]">
+                  kg
+                </span>
               </div>
             ) : (
               item.checkedByAdmin &&
               item.notaBeratKg > 0 &&
               item.inputMode === 'unit' && (
-                <span className="text-xs font-semibold text-emerald-900">
+                <span className="text-[10px] font-semibold text-emerald-900 sm:text-xs">
                   ({formatNumber(item.notaBeratKg)} kg)
                 </span>
               )
@@ -146,12 +147,14 @@ export const NotaTable: React.FC<NotaTableProps> = ({
         </td>
 
         {/* NAMA BARANG */}
-        <td className="border-r border-emerald-700/70 px-3 py-2 align-middle">
-          <div className="flex flex-wrap items-center justify-between gap-1">
-            <span className="font-semibold text-slate-900">{formatItemDisplayName(item)}</span>
-            <div className="flex items-center">
+        <td className="border-r border-emerald-700/70 px-1.5 py-2 align-middle sm:px-3">
+          <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <span className="break-words text-[11px] font-semibold leading-snug text-slate-900 sm:text-sm">
+              {formatItemDisplayName(item)}
+            </span>
+            <div className="flex flex-wrap items-center gap-1">
               {isAdditionalRow && (
-                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                <span className="rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold uppercase text-amber-800 sm:text-[10px]">
                   Tambahan
                 </span>
               )}
@@ -161,7 +164,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
         </td>
 
         {/* HARGA */}
-        <td className="border-r border-emerald-700/70 px-3 py-2 text-right align-middle">
+        <td className="border-r border-emerald-700/70 px-1 py-2 text-right align-middle sm:px-3">
           {mode === 'admin' ? (
             <input
               type="text"
@@ -171,30 +174,32 @@ export const NotaTable: React.FC<NotaTableProps> = ({
               onChange={(e) =>
                 onUpdateItem?.(item.id, { notaHarga: parseCurrencyInput(e.target.value) })
               }
-              className="w-24 rounded border border-emerald-400 bg-emerald-50/30 px-2 py-1 text-right text-xs font-bold text-emerald-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
+              className="w-full rounded border border-emerald-400 bg-emerald-50/30 px-1 py-0.5 text-right text-[11px] font-bold text-emerald-900 focus:border-emerald-700 focus:bg-white focus:outline-none sm:max-w-[96px] sm:px-2 sm:py-1 sm:text-xs"
             />
           ) : (
-            <span className="font-semibold text-slate-800">
+            <span className="break-all text-[11px] font-semibold text-slate-800 sm:text-sm">
               {order.notaSubmitted && item.notaHarga > 0 ? formatNumber(item.notaHarga) : ''}
             </span>
           )}
         </td>
 
-        {/* JUMLAH (Total = Berat x Harga) */}
-        <td className="px-3 py-2 text-right align-middle font-bold text-slate-900">
-          {(mode === 'admin' || order.notaSubmitted) && rowTotal > 0
-            ? formatNumber(rowTotal)
-            : ''}
+        {/* JUMLAH */}
+        <td className="px-1.5 py-2 text-right align-middle text-[11px] font-bold text-slate-900 sm:px-3 sm:text-sm">
+          <span className="break-all">
+            {(mode === 'admin' || order.notaSubmitted) && rowTotal > 0
+              ? formatNumber(rowTotal)
+              : ''}
+          </span>
         </td>
       </tr>
     );
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border-2 border-emerald-700 bg-[#fdfefd] shadow-xs">
+    <div className="w-full overflow-x-clip rounded-xl border-2 border-emerald-700 bg-[#fdfefd] shadow-xs">
       {/* Top Bar Action / Status Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-700/20 bg-emerald-50/70 px-5 py-2.5">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-700/20 bg-emerald-50/70 px-3 py-2.5 sm:px-5">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge className="rounded-md px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider">
             {order.merek}
           </Badge>
@@ -216,11 +221,12 @@ export const NotaTable: React.FC<NotaTableProps> = ({
         </div>
 
         {(order.notaSubmitted || (mode === 'admin' && displayItems.length > 0)) && (
-          <div className="no-print flex flex-wrap items-center gap-2">
+          <div className="no-print flex flex-wrap items-center gap-1.5 sm:gap-2">
             {mode === 'admin' && checkedItems.length === 0 && onCheckAllItems && (
               <Button type="button" variant="outline" size="sm" onClick={onCheckAllItems}>
                 <CheckSquare className="h-3.5 w-3.5 text-amber-600" />
-                Tandai Semua Belanja (*ada)
+                <span className="hidden sm:inline">Tandai Semua Belanja (*ada)</span>
+                <span className="sm:hidden">Tandai *ada</span>
               </Button>
             )}
             <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
@@ -229,48 +235,54 @@ export const NotaTable: React.FC<NotaTableProps> = ({
             </Button>
             <Button type="button" size="sm" onClick={() => downloadNotaFile(order)}>
               <Download className="h-3.5 w-3.5" />
-              Download Nota
+              Download
             </Button>
           </div>
         )}
       </div>
 
       {/* Natural Paper Nota Body */}
-      <div className="p-5 sm:p-7">
-        {/* Classic Nota Header: Kepada (right) & NOTA NO. (left) */}
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="text-xs font-extrabold tracking-widest text-emerald-800 uppercase">
+      <div className="p-3 sm:p-7">
+        {/* Classic Nota Header */}
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
+          <div className="min-w-0">
+            <div className="text-[10px] font-extrabold tracking-widest text-emerald-800 uppercase sm:text-xs">
               ROGA FRESH — BUAH &amp; SAYUR
             </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-base font-extrabold tracking-wide text-emerald-950 uppercase">
+            <div className="mt-2 flex items-baseline gap-2 sm:mt-3">
+              <span className="shrink-0 text-sm font-extrabold tracking-wide text-emerald-950 uppercase sm:text-base">
                 NOTA NO.
               </span>
-              <span className="min-w-[130px] border-b border-dotted border-emerald-700 pb-0.5 text-sm font-bold text-slate-900">
+              <span className="min-w-0 flex-1 border-b border-dotted border-emerald-700 pb-0.5 text-xs font-bold text-slate-900 sm:min-w-[130px] sm:text-sm">
                 {order.orderNumber}
               </span>
             </div>
           </div>
 
-          <div className="min-w-[240px] space-y-1.5 text-sm">
+          <div className="w-full space-y-1 text-xs sm:w-auto sm:min-w-[240px] sm:space-y-1.5 sm:text-sm">
             <div className="flex items-baseline gap-2">
-              <span className="w-16 text-xs font-bold text-emerald-900">Tanggal</span>
-              <span className="flex-1 border-b border-dotted border-emerald-700 pb-0.5 text-xs font-semibold text-slate-800">
+              <span className="w-14 shrink-0 text-[11px] font-bold text-emerald-900 sm:w-16 sm:text-xs">
+                Tanggal
+              </span>
+              <span className="min-w-0 flex-1 truncate border-b border-dotted border-emerald-700 pb-0.5 text-[11px] font-semibold text-slate-800 sm:text-xs">
                 {formatLongDate(order.date)}
               </span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="w-16 text-xs font-bold text-emerald-900">Kepada</span>
-              <span className="flex-1 border-b border-dotted border-emerald-700 pb-0.5 text-sm font-bold text-slate-900">
+              <span className="w-14 shrink-0 text-[11px] font-bold text-emerald-900 sm:w-16 sm:text-xs">
+                Kepada
+              </span>
+              <span className="min-w-0 flex-1 truncate border-b border-dotted border-emerald-700 pb-0.5 text-xs font-bold text-slate-900 sm:text-sm">
                 {order.accountName && order.accountName !== order.merek
                   ? `${order.accountName} (${order.merek})`
                   : order.merek}
               </span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="w-16 text-xs font-bold text-emerald-900">WhatsApp</span>
-              <span className="flex-1 border-b border-dotted border-emerald-700 pb-0.5 text-xs font-medium text-slate-700">
+              <span className="w-14 shrink-0 text-[11px] font-bold text-emerald-900 sm:w-16 sm:text-xs">
+                WhatsApp
+              </span>
+              <span className="min-w-0 flex-1 truncate border-b border-dotted border-emerald-700 pb-0.5 text-[11px] font-medium text-slate-700 sm:text-xs">
                 {order.whatsapp}
               </span>
             </div>
@@ -283,34 +295,38 @@ export const NotaTable: React.FC<NotaTableProps> = ({
             <p>Belum ada barang di orderan ini.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto custom-scrollbar">
-            <table className="w-full min-w-[620px] border-collapse border-t-2 border-b-2 border-emerald-800 text-sm">
+          <div className="w-full">
+            <table className="w-full table-fixed border-collapse border-t-2 border-b-2 border-emerald-800 text-xs sm:text-sm">
+              <colgroup>
+                <col className="w-[26%] sm:w-[24%]" />
+                <col className="w-[32%] sm:w-[38%]" />
+                <col className="w-[20%] sm:w-[18%]" />
+                <col className="w-[22%] sm:w-[20%]" />
+              </colgroup>
               <thead>
-                <tr className="border-b-2 border-emerald-800 bg-emerald-50/60 text-xs font-extrabold tracking-wider text-emerald-950 uppercase">
-                  <th className="w-44 border-r border-emerald-700/70 px-3 py-2.5 text-center">
+                <tr className="border-b-2 border-emerald-800 bg-emerald-50/60 text-[10px] font-extrabold tracking-wide text-emerald-950 uppercase sm:text-xs">
+                  <th className="border-r border-emerald-700/70 px-1 py-2 text-center sm:px-3 sm:py-2.5">
                     BANYAKNYA
                   </th>
-                  <th className="border-r border-emerald-700/70 px-3 py-2.5 text-center">
+                  <th className="border-r border-emerald-700/70 px-1 py-2 text-center sm:px-3 sm:py-2.5">
                     NAMA BARANG
                   </th>
-                  <th className="w-32 border-r border-emerald-700/70 px-3 py-2.5 text-center">
+                  <th className="border-r border-emerald-700/70 px-1 py-2 text-center sm:px-3 sm:py-2.5">
                     HARGA
                   </th>
-                  <th className="w-36 px-3 py-2.5 text-center">JUMLAH</th>
+                  <th className="px-1 py-2 text-center sm:px-3 sm:py-2.5">JUMLAH</th>
                 </tr>
               </thead>
 
               <tbody>
-                {/* Pesanan Utama */}
                 {mainItems.map((item) => renderItemRow(item, false))}
 
-                {/* Pesanan Tambahan (Kolom / Bagian Terpisah) */}
                 {additionalItems.length > 0 && (
                   <>
                     <tr className="border-b border-emerald-700/70 bg-amber-50/80">
                       <td
                         colSpan={4}
-                        className="px-3 py-1.5 text-[11px] font-extrabold tracking-wider text-amber-900 uppercase"
+                        className="px-2 py-1 text-[10px] font-extrabold tracking-wider text-amber-900 uppercase sm:px-3 sm:text-[11px]"
                       >
                         Pesanan Tambahan
                       </td>
@@ -321,9 +337,9 @@ export const NotaTable: React.FC<NotaTableProps> = ({
 
                 {/* Komisi */}
                 <tr className="border-b border-emerald-700/70">
-                  <td className="border-r border-emerald-700/70 px-3 py-2 text-right text-xs font-semibold text-slate-700">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 text-right text-[11px] font-semibold text-slate-700 sm:px-3 sm:text-xs">
                     {mode === 'admin' ? (
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex items-center justify-end gap-0.5 sm:gap-1">
                         <input
                           type="number"
                           min={0}
@@ -334,33 +350,35 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                               komisiBeratKg: parseFloat(e.target.value) || 0,
                             })
                           }
-                          className="w-16 rounded border border-emerald-400 bg-white px-1.5 py-0.5 text-right text-xs font-bold focus:border-emerald-700 focus:outline-none"
+                          className="w-full max-w-[54px] rounded border border-emerald-400 bg-white px-1 py-0.5 text-right text-[11px] font-bold focus:border-emerald-700 focus:outline-none sm:max-w-[68px] sm:px-1.5 sm:text-xs"
                         />
-                        <span className="text-[11px] text-emerald-800">kg</span>
+                        <span className="shrink-0 text-[10px] text-emerald-800 sm:text-[11px]">
+                          kg
+                        </span>
                       </div>
                     ) : (
                       `${formatNumber(komisiBerat)} kg`
                     )}
                   </td>
-                  <td className="border-r border-emerald-700/70 px-3 py-2 font-semibold text-slate-800">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 text-[11px] font-semibold text-slate-800 sm:px-3 sm:text-sm">
                     Komisi
                   </td>
-                  <td className="border-r border-emerald-700/70 px-3 py-2 text-right font-semibold text-slate-700">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 text-right text-[11px] font-semibold text-slate-700 sm:px-3 sm:text-sm">
                     {formatNumber(komisiRate)}
                   </td>
-                  <td className="px-3 py-2 text-right font-bold text-slate-900">
+                  <td className="px-1.5 py-2 text-right text-[11px] font-bold text-slate-900 sm:px-3 sm:text-sm">
                     {mode === 'admin' || order.notaSubmitted ? formatNumber(komisiTotal) : ''}
                   </td>
                 </tr>
 
                 {/* sorong + muat */}
                 <tr className="border-b border-emerald-700/70">
-                  <td className="border-r border-emerald-700/70 px-3 py-2"></td>
-                  <td className="border-r border-emerald-700/70 px-3 py-2 font-semibold text-slate-800">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 sm:px-3"></td>
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 text-[11px] font-semibold text-slate-800 sm:px-3 sm:text-sm">
                     sorong + muat
                   </td>
-                  <td className="border-r border-emerald-700/70 px-3 py-2"></td>
-                  <td className="px-3 py-2 text-right font-bold text-slate-900">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 sm:px-3"></td>
+                  <td className="px-1 py-2 text-right text-[11px] font-bold text-slate-900 sm:px-3 sm:text-sm">
                     {mode === 'admin' ? (
                       <input
                         type="text"
@@ -370,7 +388,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                         onChange={(e) =>
                           onUpdateHeader?.({ sorongMuat: parseCurrencyInput(e.target.value) })
                         }
-                        className="w-28 rounded border border-emerald-400 bg-white px-2 py-0.5 text-right text-xs font-bold focus:border-emerald-700 focus:outline-none"
+                        className="w-full rounded border border-emerald-400 bg-white px-1 py-0.5 text-right text-[11px] font-bold focus:border-emerald-700 focus:outline-none sm:max-w-[110px] sm:px-2 sm:text-xs"
                       />
                     ) : order.notaSubmitted && order.sorongMuat > 0 ? (
                       formatNumber(order.sorongMuat)
@@ -382,9 +400,9 @@ export const NotaTable: React.FC<NotaTableProps> = ({
 
                 {/* bb */}
                 <tr className="border-b border-emerald-700/70">
-                  <td className="border-r border-emerald-700/70 px-3 py-2 text-right text-xs font-semibold text-slate-700">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 text-right text-[11px] font-semibold text-slate-700 sm:px-3 sm:text-xs">
                     {mode === 'admin' ? (
-                      <div className="flex items-center justify-end gap-1">
+                      <div className="flex items-center justify-end gap-0.5 sm:gap-1">
                         <input
                           type="number"
                           min={0}
@@ -394,9 +412,11 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                           onChange={(e) =>
                             onUpdateHeader?.({ bbBeratKg: parseFloat(e.target.value) || 0 })
                           }
-                          className="w-16 rounded border border-emerald-400 bg-white px-1.5 py-0.5 text-right text-xs font-bold focus:border-emerald-700 focus:outline-none"
+                          className="w-full max-w-[54px] rounded border border-emerald-400 bg-white px-1 py-0.5 text-right text-[11px] font-bold focus:border-emerald-700 focus:outline-none sm:max-w-[68px] sm:px-1.5 sm:text-xs"
                         />
-                        <span className="text-[11px] text-emerald-800">kg</span>
+                        <span className="shrink-0 text-[10px] text-emerald-800 sm:text-[11px]">
+                          kg
+                        </span>
                       </div>
                     ) : order.notaSubmitted && order.bbBeratKg > 0 ? (
                       `${formatNumber(order.bbBeratKg)} kg`
@@ -404,10 +424,10 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                       ''
                     )}
                   </td>
-                  <td className="border-r border-emerald-700/70 px-3 py-2 font-semibold text-slate-800">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 text-[11px] font-semibold text-slate-800 sm:px-3 sm:text-sm">
                     bb
                   </td>
-                  <td className="border-r border-emerald-700/70 px-3 py-2 text-right font-semibold text-slate-700">
+                  <td className="border-r border-emerald-700/70 px-1 py-2 text-right text-[11px] font-semibold text-slate-700 sm:px-3 sm:text-sm">
                     {mode === 'admin' ? (
                       <input
                         type="text"
@@ -417,7 +437,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                         onChange={(e) =>
                           onUpdateHeader?.({ bbHarga: parseCurrencyInput(e.target.value) })
                         }
-                        className="w-24 rounded border border-emerald-400 bg-emerald-50/30 px-2 py-0.5 text-right text-xs font-bold text-emerald-900 focus:border-emerald-700 focus:bg-white focus:outline-none"
+                        className="w-full rounded border border-emerald-400 bg-emerald-50/30 px-1 py-0.5 text-right text-[11px] font-bold text-emerald-900 focus:border-emerald-700 focus:bg-white focus:outline-none sm:max-w-[96px] sm:px-2 sm:text-xs"
                       />
                     ) : order.notaSubmitted && order.bbHarga > 0 ? (
                       formatNumber(order.bbHarga)
@@ -425,7 +445,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                       ''
                     )}
                   </td>
-                  <td className="px-3 py-2 text-right font-bold text-slate-900">
+                  <td className="px-1.5 py-2 text-right text-[11px] font-bold text-slate-900 sm:px-3 sm:text-sm">
                     {(mode === 'admin' || order.notaSubmitted) && bbTotal > 0
                       ? formatNumber(bbTotal)
                       : ''}
@@ -434,7 +454,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
 
                 {/* Natural Blank Paper Lines */}
                 {Array.from({ length: blankRowCount }).map((_, idx) => (
-                  <tr key={`blank-${idx}`} className="h-8 border-b border-emerald-700/50">
+                  <tr key={`blank-${idx}`} className="h-7 border-b border-emerald-700/50 sm:h-8">
                     <td className="border-r border-emerald-700/70"></td>
                     <td className="border-r border-emerald-700/70"></td>
                     <td className="border-r border-emerald-700/70"></td>
@@ -444,25 +464,25 @@ export const NotaTable: React.FC<NotaTableProps> = ({
 
                 {/* Jumlah Rp. (Subtotal) */}
                 <tr className="border-t-2 border-b border-emerald-800 bg-emerald-50/40">
-                  <td colSpan={2} className="px-3 py-2 text-xs text-emerald-900">
-                    <span className="font-semibold">*ada</span> = udah dibelanjakan •{' '}
-                    <span className="font-semibold">*selesai</span> = udah dimuatkan
+                  <td colSpan={2} className="px-1.5 py-2 text-[10px] leading-tight text-emerald-900 sm:px-3 sm:text-xs">
+                    <span className="font-semibold">*ada</span> = belanja •{' '}
+                    <span className="font-semibold">*selesai</span> = dimuat
                   </td>
-                  <td className="border-r border-emerald-700/70 px-3 py-2 text-right text-xs font-extrabold text-emerald-950">
+                  <td className="border-r border-emerald-700/70 px-1.5 py-2 text-right text-[10px] font-extrabold text-emerald-950 sm:px-3 sm:text-xs">
                     Jumlah Rp.
                   </td>
-                  <td className="px-3 py-2 text-right text-sm font-extrabold text-emerald-950">
+                  <td className="px-1.5 py-2 text-right text-[11px] font-extrabold text-emerald-950 sm:px-3 sm:text-sm">
                     {mode === 'admin' || order.notaSubmitted ? formatRupiah(jumlahKeseluruhan) : '-'}
                   </td>
                 </tr>
 
                 {/* Belum tf */}
                 <tr className="border-b border-emerald-700/60">
-                  <td colSpan={2} className="px-3 py-1.5"></td>
-                  <td className="border-r border-emerald-700/70 px-3 py-1.5 text-right text-xs font-bold text-slate-700">
+                  <td colSpan={2} className="px-1.5 py-1.5 sm:px-3"></td>
+                  <td className="border-r border-emerald-700/70 px-1.5 py-1.5 text-right text-[10px] font-bold text-slate-700 sm:px-3 sm:text-xs">
                     Belum tf
                   </td>
-                  <td className="px-3 py-1.5 text-right text-xs font-bold text-slate-900">
+                  <td className="px-1 py-1.5 text-right text-[11px] font-bold text-slate-900 sm:px-3 sm:text-xs">
                     {mode === 'admin' ? (
                       <input
                         type="text"
@@ -472,7 +492,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                         onChange={(e) =>
                           onUpdateHeader?.({ belumTf: parseCurrencyInput(e.target.value) })
                         }
-                        className="w-28 rounded border border-emerald-400 bg-white px-2 py-0.5 text-right text-xs font-bold focus:border-emerald-700 focus:outline-none"
+                        className="w-full rounded border border-emerald-400 bg-white px-1 py-0.5 text-right text-[11px] font-bold focus:border-emerald-700 focus:outline-none sm:max-w-[110px] sm:px-2 sm:text-xs"
                       />
                     ) : order.notaSubmitted ? (
                       formatRupiah(order.belumTf || 0)
@@ -482,24 +502,24 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                   </td>
                 </tr>
 
-                {/* Jumlah keseluruhan + total nota sebelumnya */}
+                {/* Jumlah + Nota Lalu */}
                 <tr className="border-b border-emerald-700/60">
-                  <td colSpan={2} className="px-3 py-1.5"></td>
-                  <td className="border-r border-emerald-700/70 px-3 py-1.5 text-right text-xs font-bold text-slate-700">
+                  <td colSpan={2} className="px-1.5 py-1.5 sm:px-3"></td>
+                  <td className="border-r border-emerald-700/70 px-1.5 py-1.5 text-right text-[10px] font-bold text-slate-700 sm:px-3 sm:text-xs">
                     Jumlah + Nota Lalu
                   </td>
-                  <td className="px-3 py-1.5 text-right text-xs font-bold text-slate-900">
+                  <td className="px-1.5 py-1.5 text-right text-[11px] font-bold text-slate-900 sm:px-3 sm:text-xs">
                     {mode === 'admin' || order.notaSubmitted ? formatRupiah(totalPlusSebelum) : '-'}
                   </td>
                 </tr>
 
                 {/* Transfer */}
                 <tr className="border-b-2 border-emerald-800">
-                  <td colSpan={2} className="px-3 py-1.5"></td>
-                  <td className="border-r border-emerald-700/70 px-3 py-1.5 text-right text-xs font-bold text-emerald-800">
+                  <td colSpan={2} className="px-1.5 py-1.5 sm:px-3"></td>
+                  <td className="border-r border-emerald-700/70 px-1.5 py-1.5 text-right text-[10px] font-bold text-emerald-800 sm:px-3 sm:text-xs">
                     Transfer
                   </td>
-                  <td className="px-3 py-1.5 text-right text-xs font-bold text-emerald-700">
+                  <td className="px-1 py-1.5 text-right text-[11px] font-bold text-emerald-700 sm:px-3 sm:text-xs">
                     {mode === 'admin' ? (
                       <input
                         type="text"
@@ -509,7 +529,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
                         onChange={(e) =>
                           onUpdateHeader?.({ transfer: parseCurrencyInput(e.target.value) })
                         }
-                        className="w-28 rounded border border-emerald-400 bg-emerald-50/40 px-2 py-0.5 text-right text-xs font-bold text-emerald-800 focus:border-emerald-700 focus:outline-none"
+                        className="w-full rounded border border-emerald-400 bg-emerald-50/40 px-1 py-0.5 text-right text-[11px] font-bold text-emerald-800 focus:border-emerald-700 focus:outline-none sm:max-w-[110px] sm:px-2 sm:text-xs"
                       />
                     ) : order.notaSubmitted ? (
                       `- ${formatRupiah(order.transfer || 0)}`
@@ -521,10 +541,13 @@ export const NotaTable: React.FC<NotaTableProps> = ({
 
                 {/* TOTAL SELURUHNYA */}
                 <tr className="bg-emerald-800 text-white">
-                  <td colSpan={3} className="px-3 py-2.5 text-right text-xs font-extrabold tracking-wider uppercase">
+                  <td
+                    colSpan={3}
+                    className="px-2 py-2 text-right text-[10px] font-extrabold tracking-wider uppercase sm:px-3 sm:py-2.5 sm:text-xs"
+                  >
                     TOTAL SELURUHNYA Rp.
                   </td>
-                  <td className="px-3 py-2.5 text-right text-base font-extrabold">
+                  <td className="px-2 py-2 text-right text-xs font-extrabold sm:px-3 sm:py-2.5 sm:text-base">
                     {mode === 'admin' || order.notaSubmitted ? formatRupiah(totalSeluruhnya) : '-'}
                   </td>
                 </tr>
@@ -533,17 +556,17 @@ export const NotaTable: React.FC<NotaTableProps> = ({
           </div>
         )}
 
-        {/* Classic Signature Footer matching reference image */}
-        <div className="mt-8 grid grid-cols-2 gap-6 px-4 text-center text-xs font-bold text-emerald-950 sm:px-12">
+        {/* Classic Signature Footer */}
+        <div className="mt-6 grid grid-cols-2 gap-4 px-2 text-center text-[11px] font-bold text-emerald-950 sm:mt-8 sm:gap-6 sm:px-12 sm:text-xs">
           <div>
             <p>Tanda Terima</p>
-            <div className="mx-auto mt-10 w-40 border-b border-dotted border-emerald-700 pb-1 text-[11px] font-semibold text-slate-600">
+            <div className="mx-auto mt-8 w-full max-w-[140px] truncate border-b border-dotted border-emerald-700 pb-1 text-[10px] font-semibold text-slate-600 sm:mt-10 sm:text-[11px]">
               {order.accountName}
             </div>
           </div>
           <div>
             <p>Hormat Kami,</p>
-            <div className="mx-auto mt-10 w-40 border-b border-dotted border-emerald-700 pb-1 text-[11px] font-semibold text-emerald-800">
+            <div className="mx-auto mt-8 w-full max-w-[140px] border-b border-dotted border-emerald-700 pb-1 text-[10px] font-semibold text-emerald-800 sm:mt-10 sm:text-[11px]">
               ROGA Fresh
             </div>
           </div>
@@ -552,7 +575,7 @@ export const NotaTable: React.FC<NotaTableProps> = ({
 
       {/* Admin Submit Bar */}
       {mode === 'admin' && displayItems.length > 0 && (
-        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-emerald-700/20 bg-emerald-50/60 px-5 py-3">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-emerald-700/20 bg-emerald-50/60 px-3 py-3 sm:px-5">
           <p className="text-xs text-emerald-900">
             Isi <strong>Berat (Kg)</strong> dan <strong>Harga</strong> — kolom Jumlah otomatis
             mengalikan <strong>Berat × Harga</strong>.

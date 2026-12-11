@@ -910,15 +910,10 @@ export const AdminView: React.FC = () => {
         <div className="space-y-4">
           <Card className="no-print">
             <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
-              <div>
-                <h2 className="text-base font-extrabold text-slate-900">Input &amp; Submit Nota</h2>
-                <p className="text-xs text-muted-foreground">
-                  Pilih Merek/Orderan, periksa berat &amp; harga, lalu submit atau cetak/download.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Label htmlFor="nota-select">Orderan:</Label>
+              <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
+                <Label htmlFor="nota-select" className="text-sm font-bold text-slate-900">
+                  Orderan:
+                </Label>
                 <select
                   id="nota-select"
                   value={activeNotaOrder?.id || ''}
@@ -926,7 +921,7 @@ export const AdminView: React.FC = () => {
                     setSelectedNotaOrderId(e.target.value);
                     setNotaSubmitSuccess(false);
                   }}
-                  className="h-9 rounded-lg border border-input bg-white px-3 text-xs font-bold text-slate-900 focus:border-primary focus:outline-none"
+                  className="h-9 flex-1 rounded-lg border border-input bg-white px-3 text-xs font-bold text-slate-900 focus:border-primary focus:outline-none sm:flex-none"
                 >
                   {orders.map((ord) => (
                     <option key={ord.id} value={ord.id}>

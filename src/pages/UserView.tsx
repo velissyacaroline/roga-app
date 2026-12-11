@@ -8,7 +8,6 @@ import {
   Search,
   ShoppingBag,
   ShoppingCart,
-  Sparkles,
   Store,
   X,
 } from 'lucide-react';
@@ -502,7 +501,7 @@ export const UserView: React.FC = () => {
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | CategoryType>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMerek, setSelectedMerek] = useState<string>(currentAccount.mereks[0] || 'Merek A');
-  const [isAdditionalMode, setIsAdditionalMode] = useState<boolean>(false);
+  const isAdditionalMode = false;
 
   const [confirmedWaNotice, setConfirmedWaNotice] = useState<{
     waText: string;
@@ -621,36 +620,6 @@ export const UserView: React.FC = () => {
           </Tabs>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {activePage === 'PAGE1' && (
-              <div className="inline-flex items-center rounded-lg border border-border bg-slate-50 p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setIsAdditionalMode(false)}
-                  className={cn(
-                    'cursor-pointer rounded-md px-3 py-1 text-xs font-bold transition',
-                    !isAdditionalMode
-                      ? 'bg-white text-primary shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  )}
-                >
-                  Utama
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsAdditionalMode(true)}
-                  className={cn(
-                    'inline-flex cursor-pointer items-center gap-1 rounded-md px-3 py-1 text-xs font-bold transition',
-                    isAdditionalMode
-                      ? 'bg-amber-500 text-white shadow-2xs'
-                      : 'text-amber-700 hover:bg-amber-50'
-                  )}
-                >
-                  <Sparkles className="h-3 w-3" />
-                  Tambahan
-                </button>
-              </div>
-            )}
-
             {/* Merek / Pemesan Selector */}
             <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-secondary/70 px-3 py-1.5">
               <Store className="h-4 w-4 text-primary" />
@@ -842,12 +811,7 @@ export const UserView: React.FC = () => {
                         <ShoppingCart className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground">
-                          {effectiveMerek} •{' '}
-                          <span className={isAdditionalMode ? 'font-bold text-amber-600' : 'font-semibold'}>
-                            {isAdditionalMode ? 'Pesanan Tambahan' : 'Pesanan Utama'}
-                          </span>
-                        </p>
+                        <p className="text-xs text-muted-foreground">{effectiveMerek}</p>
                         <p className="text-sm font-bold text-slate-900">
                           {cartForSelectedMerek.length} jenis barang siap masuk Nota
                         </p>

@@ -50,7 +50,7 @@ const AppShell: React.FC = () => {
               <h1 className="text-base font-extrabold tracking-tight text-slate-900">
                 ROGA <span className="text-primary">Fresh</span>
               </h1>
-              <p className="text-[11px] text-muted-foreground">Order, Muat &amp; Nota</p>
+              <p className="text-[11px] font-bold tracking-wider text-muted-foreground">HVC</p>
             </div>
           </div>
 

@@ -63,27 +63,29 @@ export function buildNotaPrintableHtml(order: CustomerOrder): string {
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nota ${escapeHtml(order.merek)} - ${escapeHtml(order.date)}</title>
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; margin: 24px; color: #0f172a; background: #fdfefd; }
-    .sheet { border: 2px solid #15803d; border-radius: 12px; padding: 24px; max-width: 780px; margin: 0 auto; }
-    .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 14px; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; margin: 12px; color: #0f172a; background: #fdfefd; }
+    .sheet { border: 2px solid #15803d; border-radius: 12px; padding: 16px; max-width: 780px; margin: 0 auto; overflow: hidden; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 14px; }
     .brand { font-size: 11px; font-weight: 800; color: #166534; letter-spacing: 0.08em; text-transform: uppercase; }
-    .nota-no { margin-top: 10px; font-size: 15px; font-weight: 800; color: #052e16; }
-    .dotted { border-bottom: 1px dotted #15803d; display: inline-block; min-width: 150px; padding-bottom: 2px; font-weight: 700; }
-    .meta { font-size: 12px; min-width: 240px; }
-    .meta-row { display: flex; gap: 8px; margin-bottom: 5px; }
-    .meta-label { width: 64px; font-weight: 700; color: #14532d; }
-    .meta-val { flex: 1; border-bottom: 1px dotted #15803d; padding-bottom: 2px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; border-top: 2px solid #166534; border-bottom: 2px solid #166534; }
-    th, td { border-right: 1px solid rgba(21,128,61,0.7); border-bottom: 1px solid rgba(21,128,61,0.65); padding: 7px 10px; }
+    .nota-no { margin-top: 8px; font-size: 14px; font-weight: 800; color: #052e16; }
+    .dotted { border-bottom: 1px dotted #15803d; display: inline-block; min-width: 120px; padding-bottom: 2px; font-weight: 700; }
+    .meta { font-size: 12px; flex: 1; min-width: 200px; max-width: 300px; }
+    .meta-row { display: flex; gap: 8px; margin-bottom: 4px; }
+    .meta-label { width: 60px; font-weight: 700; color: #14532d; flex-shrink: 0; }
+    .meta-val { flex: 1; border-bottom: 1px dotted #15803d; padding-bottom: 2px; font-weight: 600; word-break: break-word; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; border-top: 2px solid #166534; border-bottom: 2px solid #166534; }
+    th, td { border-right: 1px solid rgba(21,128,61,0.7); border-bottom: 1px solid rgba(21,128,61,0.65); padding: 6px 6px; word-wrap: break-word; }
     th:last-child, td:last-child { border-right: none; }
-    th { background: rgba(236,253,245,0.7); color: #052e16; text-transform: uppercase; font-size: 11px; border-bottom: 2px solid #166534; }
+    th { background: rgba(236,253,245,0.7); color: #052e16; text-transform: uppercase; font-size: 10px; border-bottom: 2px solid #166534; }
     .blank-row td { height: 22px; }
     .summary-top { border-top: 2px solid #166534; background: rgba(236,253,245,0.5); font-weight: 700; }
-    .grand-total { background: #166534; color: #fff; font-weight: 800; font-size: 14px; }
-    .signatures { display: flex; justify-content: space-around; margin-top: 32px; text-align: center; font-size: 12px; font-weight: 700; color: #052e16; }
-    .sig-line { margin-top: 44px; width: 150px; border-bottom: 1px dotted #15803d; padding-bottom: 3px; font-size: 11px; font-weight: 600; color: #475569; }
+    .grand-total { background: #166534; color: #fff; font-weight: 800; font-size: 13px; }
+    .signatures { display: flex; justify-content: space-around; gap: 16px; margin-top: 28px; text-align: center; font-size: 12px; font-weight: 700; color: #052e16; }
+    .sig-line { margin-top: 40px; width: 130px; max-width: 100%; border-bottom: 1px dotted #15803d; padding-bottom: 3px; font-size: 11px; font-weight: 600; color: #475569; }
     @media print { body { margin: 0; } .sheet { border-radius: 0; } }
   </style>
 </head>
@@ -108,10 +110,10 @@ export function buildNotaPrintableHtml(order: CustomerOrder): string {
     <table>
       <thead>
         <tr>
-          <th style="width:170px;">BANYAKNYA</th>
-          <th>NAMA BARANG</th>
-          <th style="width:110px;">HARGA</th>
-          <th style="width:125px;">JUMLAH</th>
+          <th style="width:26%;">BANYAKNYA</th>
+          <th style="width:32%;">NAMA BARANG</th>
+          <th style="width:20%;">HARGA</th>
+          <th style="width:22%;">JUMLAH</th>
         </tr>
       </thead>
       <tbody>
